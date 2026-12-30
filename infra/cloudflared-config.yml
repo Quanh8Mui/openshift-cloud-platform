@@ -1,5 +1,3 @@
-# Cấu hình mẫu Cloudflare Tunnel (cloudflared) để công khai HTTPS cho hội đồng truy cập từ điện thoại/mạng ngoài
-# Hướng dẫn sử dụng nhanh trước buổi bảo vệ:
 #   1) Cách nhanh nhất (Quick Tunnel - không cần mua tên miền riêng):
 #      cloudflared tunnel --url https://gara-web-route-tenant-gara.apps-crc.testing --no-tls-verify --http-host-header gara-web-route-tenant-gara.apps-crc.testing
 #
