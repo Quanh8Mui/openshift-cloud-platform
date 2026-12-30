@@ -1,8 +1,0 @@
-# ============================================================================
-# DANH SÁCH TÊN MIỀN OPENSHIFT ROUTE CẦN THÊM VÀO FILE HOSTS TRÊN WINDOWS
-# Đường dẫn file hosts: C:\Windows\System32\drivers\etc\hosts
-# (Mở Notepad / PowerShell bằng quyền Administrator để thêm các dòng dưới đây)
-# ============================================================================
-
-100.88.13.67    gara-web-route-tenant-gara.apps-crc.testing
-100.88.13.67    guest-nginx-route-tenant-demo.apps-crc.testing
