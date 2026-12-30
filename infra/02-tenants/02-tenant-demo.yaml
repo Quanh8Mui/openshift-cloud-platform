@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tenant-demo
+  labels:
+    openshift-multi-tenant: "true"
+    tenant: demo
+  annotations:
+    openshift.io/display-name: "Tenant 2 - Khong gian Tu phuc vu (Guest Demo)"
+    openshift.io/description: "Khong gian lam viec co lap danh cho nguoi thue thu 2 tu trien khai ung dung (user: dev-guest)"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dev-guest-edit-binding
+  namespace: tenant-demo
+subjects:
+  - kind: User
+    apiGroup: rbac.authorization.k8s.io
+    name: dev-guest
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edit

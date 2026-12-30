@@ -1,0 +1,96 @@
+# ============================================================================
+# CHÍNH SÁCH CÔ LẬP MẠNG ĐA NGƯỜI THUÊ & VI PHÂN ĐOẠN 3 TẦNG (ZERO-TRUST)
+# CNI thực thi: OpenShift OVN-Kubernetes
+# ============================================================================
+
+# 1. [TENANT-GARA] Mặc định từ chối toàn bộ kết nối đến (Default Deny All Ingress)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: tenant-gara
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+# 2. [TENANT-GARA] Chỉ cho phép OpenShift Ingress Router đi vào tầng Frontend (port 8080)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-router-to-frontend
+  namespace: tenant-gara
+spec:
+  podSelector:
+    matchLabels:
+      app: gara-frontend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              network.openshift.io/policy-group: ingress
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+# 3. [TENANT-GARA] Chỉ cho phép tầng Frontend (cùng namespace tenant-gara) gọi sang tầng Backend (port 8080)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-to-backend
+  namespace: tenant-gara
+spec:
+  podSelector:
+    matchLabels:
+      app: gara-backend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: gara-frontend
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+# 4. [TENANT-GARA] Bảo vệ tuyệt đối Database: Chỉ cho phép tầng Backend (cùng namespace) kết nối cổng MySQL 3306
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-backend-to-database
+  namespace: tenant-gara
+spec:
+  podSelector:
+    matchLabels:
+      app: gara-db
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: gara-backend
+      ports:
+        - protocol: TCP
+          port: 3306
+---
+# 5. [TENANT-DEMO] Cô lập hoàn toàn tenant-demo khỏi tenant-gara (chỉ nhận lưu lượng nội bộ cùng tenant và từ Ingress Router)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: isolate-tenant-demo-ingress
+  namespace: tenant-demo
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              network.openshift.io/policy-group: ingress

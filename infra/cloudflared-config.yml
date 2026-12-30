@@ -1,0 +1,38 @@
+# Cấu hình mẫu Cloudflare Tunnel (cloudflared) để công khai HTTPS cho hội đồng truy cập từ điện thoại/mạng ngoài
+# Hướng dẫn sử dụng nhanh trước buổi bảo vệ:
+#   1) Cách nhanh nhất (Quick Tunnel - không cần mua tên miền riêng):
+#      cloudflared tunnel --url https://gara-web-route-tenant-gara.apps-crc.testing --no-tls-verify --http-host-header gara-web-route-tenant-gara.apps-crc.testing
+#
+#   2) Cách dùng Named Tunnel cố định với file cấu hình này:
+#      cloudflared tunnel login
+#      cloudflared tunnel create openshift-gara-demo
+#      cloudflared tunnel route dns openshift-gara-demo gara.ten-mien-cua-ban.com
+#      cloudflared tunnel --config infra/cloudflared-config.yml run openshift-gara-demo
+
+tunnel: <TUNNEL_UUID_CUA_BAN>
+credentials-file: C:\Users\tranq\.cloudflared\<TUNNEL_UUID_CUA_BAN>.json
+
+ingress:
+  # Public HTTPS -> OpenShift Ingress Router cho Tenant 1 (Website Quản lý Gara Ô tô)
+  - hostname: gara.example.com
+    service: https://100.88.13.67:443
+    originRequest:
+      noTLSVerify: true
+      httpHostHeader: gara-web-route-tenant-gara.apps-crc.testing
+
+  # Public HTTPS -> OpenShift Ingress Router cho Tenant 2 (Guest Demo)
+  - hostname: guest-demo.example.com
+    service: https://100.88.13.67:443
+    originRequest:
+      noTLSVerify: true
+      httpHostHeader: guest-nginx-route-tenant-demo.apps-crc.testing
+
+  # Public HTTPS -> OpenShift Web Console (tùy chọn nếu muốn mở Console qua tên miền riêng)
+  - hostname: console-ocp.example.com
+    service: https://100.88.13.67:443
+    originRequest:
+      noTLSVerify: true
+      httpHostHeader: console-openshift-console.apps-crc.testing
+
+  # Rule bắt buộc cuối cùng của cloudflared
+  - service: http_status:404

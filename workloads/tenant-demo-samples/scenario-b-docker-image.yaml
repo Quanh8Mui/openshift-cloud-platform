@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: guest-nginx-demo
+  namespace: tenant-demo
+  labels:
+    app: guest-nginx-demo
+    tenant: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: guest-nginx-demo
+  template:
+    metadata:
+      labels:
+        app: guest-nginx-demo
+        tenant: demo
+    spec:
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 150m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: guest-nginx-demo-svc
+  namespace: tenant-demo
+  labels:
+    app: guest-nginx-demo
+spec:
+  type: ClusterIP
+  selector:
+    app: guest-nginx-demo
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: guest-nginx-route
+  namespace: tenant-demo
+  labels:
+    app: guest-nginx-demo
+spec:
+  to:
+    kind: Service
+    name: guest-nginx-demo-svc
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

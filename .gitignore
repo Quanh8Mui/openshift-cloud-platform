@@ -1,0 +1,29 @@
+# Secrets & Environment files (NEVER commit real credentials)
+.env
+**/.env
+*.kubeconfig
+*.htpasswd
+*.htpasswd.tmp
+*.key
+*.pem
+
+# Backend (Maven / Java)
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Frontend (Node / Vite / TypeScript)
+**/node_modules/
+**/dist/
+**/tsconfig.tsbuildinfo
+
+# IDE & OS
+.vscode/
+**/.vscode/
+.idea/
+**/.idea/
+.DS_Store
+Thumbs.db
+*.log

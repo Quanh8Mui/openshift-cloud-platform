@@ -1,0 +1,22 @@
+# Cấu hình OpenShift OAuth Cluster bổ sung Identity Provider htpasswd_provider
+# Giữ nguyên provider mặc định 'developer' (trỏ sang crc-default-htpass-secret) để bảo toàn tài khoản kubeadmin/developer của CRC
+apiVersion: config.openshift.io/v1
+kind: OAuth
+metadata:
+  name: cluster
+spec:
+  identityProviders:
+    - name: developer
+      mappingMethod: claim
+      type: HTPasswd
+      htpasswd:
+        fileData:
+          name: crc-default-htpass-secret
+    - name: htpasswd_provider
+      mappingMethod: claim
+      type: HTPasswd
+      htpasswd:
+        fileData:
+          name: htpass-secret
+  tokenConfig:
+    accessTokenMaxAgeSeconds: 31536000
